@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efe7">
+<title>特乐显示器</title>
+<style>
+  :root{
+    --paper:#f3efe7;
+    --card:#fffdf8;
+    --ink:#1b2a26;
+    --muted:#6f7a74;
+    --line:#d9d2c4;
+    --accent:#e2603f;
+    --accent-deep:#c94a2b;
+    --teal:#1f5c4d;
+    --soft:#ebe4d6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #fff8ec 0%, rgba(255,248,236,0) 70%),
+      radial-gradient(600px 400px at 100% 100%, #e7efe9 0%, rgba(231,239,233,0) 70%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    line-height:1.6;
+    min-height:100vh;
+    padding:28px 16px 48px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+
+  /* ---------- 顶部 ---------- */
+  .hero{text-align:center;padding:10px 0 22px}
+  .badge{
+    display:inline-block;
+    font-size:11px;letter-spacing:.28em;font-weight:600;
+    color:var(--teal);
+    background:rgba(31,92,77,.08);
+    border:1px solid rgba(31,92,77,.18);
+    padding:5px 14px 5px 16px;border-radius:999px;
+    text-transform:uppercase;
+  }
+  h1{
+    margin:14px 0 8px;
+    font-family:"Songti SC","STSong","Noto Serif SC",Georgia,"Times New Roman",serif;
+    font-size:38px;line-height:1.15;font-weight:700;letter-spacing:.06em;
+  }
+  h1 .dot{color:var(--accent)}
+  .sub{
+    margin:0;color:var(--muted);font-size:15px;letter-spacing:.02em;
+  }
+
+  /* ---------- 舞台 ---------- */
+  .stage{
+    position:relative;
+    width:100%;max-width:480px;margin:0 auto;
+    aspect-ratio:1/1;
+    border-radius:26px;
+    background:var(--soft);
+    border:1px solid var(--line);
+    box-shadow:0 18px 40px -22px rgba(60,45,20,.35), 0 2px 0 rgba(255,255,255,.7) inset;
+    overflow:hidden;
+    touch-action:manipulation;
+  }
+  #view{
+    display:block;width:100%;height:100%;
+    image-rendering:auto;
+  }
+  .overlay{
+    position:absolute;inset:12px;
+    border-radius:18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;text-align:center;
+    background:rgba(255,253,248,.86);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    transition:opacity .25s ease;
+    cursor:pointer;
+  }
+  .overlay.hide{opacity:0;pointer-events:none}
+  .dropIcon{
+    width:52px;height:52px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:300;color:var(--accent);
+    border:2px dashed rgba(226,96,63,.55);
+    margin-bottom:4px;
+  }
+  .dropTitle{font-size:19px;font-weight:600;letter-spacing:.04em}
+  .dropSub{font-size:13px;color:var(--muted)}
+  .kbd{
+    display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;
+    border:1px solid var(--line);background:#fff;color:var(--muted);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .working{cursor:default;gap:14px}
+  .workingSpinner{
+    width:38px;height:38px;border-radius:50%;
+    border:3px solid rgba(226,96,63,.2);
+    border-top-color:var(--accent);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .workingTitle{font-size:16px;font-weight:600;letter-spacing:.04em}
+  .bar{
+    width:66%;max-width:260px;height:6px;border-radius:999px;
+    background:rgba(27,42,38,.1);overflow:hidden;
+  }
+  .bar i{
+    display:block;height:100%;width:0%;
+    background:linear-gradient(90deg,var(--accent),#f0a35e);
+    border-radius:999px;transition:width .12s linear;
+  }
+  .workingSub{font-size:12px;color:var(--muted)}
+
+  /* ---------- 按钮 ---------- */
+  .actions{
+    max-width:480px;margin:18px auto 0;
+    display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:9px;
+  }
+  .btn{
+    appearance:none;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);
+    font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.02em;
+    padding:12px 8px;border-radius:14px;cursor:pointer;
+    transition:transform .08s ease, box-shadow .15s ease, background .15s ease, opacity .15s;
+    box-shadow:0 2px 0 rgba(27,42,38,.06);
+    white-space:nowrap;
+  }
+  .btn:hover{background:#fff;box-shadow:0 4px 14px -6px rgba(60,45,20,.3)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+  .btn.primary{
+    background:var(--accent);border-color:var(--accent);
+    color:#fff;box-shadow:0 6px 16px -8px rgba(226,96,63,.8);
+  }
+  .btn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .hint{
+    text-align:center;font-size:12.5px;color:var(--muted);
+    margin:12px auto 0;max-width:480px;
+  }
+
+  /* ---------- 说明 ---------- */
+  .steps{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    max-width:480px;margin:30px auto 0;
+  }
+  .step{
+    background:rgba(255,253,248,.7);
+    border:1px solid var(--line);border-radius:16px;
+    padding:14px 12px;
+  }
+  .stepNo{
+    font-family:"Songti SC","Noto Serif SC",Georgia,serif;
+    font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.1em;
+  }
+  .step h3{margin:4px 0 4px;font-size:14px;font-weight:700;letter-spacing:.02em}
+  .step p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
+  footer{
+    max-width:480px;margin:28px auto 0;
+    text-align:center;font-size:12px;color:#8b918c;
+  }
+  footer a{color:var(--teal);text-decoration:none;border-bottom:1px dotted rgba(31,92,77,.5)}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
+    background:#1b2a26;color:#fff;font-size:13px;
+    padding:9px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:all .25s ease;
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.5);
+    z-index:20;max-width:86vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:430px){
+    body{padding:18px 12px 36px}
+    h1{font-size:31px}
+    .sub{font-size:13.5px}
+    .actions{grid-template-columns:1fr 1fr}
+    .btn{padding:12px 6px}
+    .steps{grid-template-columns:1fr;gap:8px}
+    .step{display:flex;align-items:flex-start;gap:10px;padding:11px 13px}
+    .stepNo{margin-top:1px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .workingSpinner{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">Tele · Display</div>
+    <h1>特乐显示器<span class="dot">。</span></h1>
+    <p class="sub">每张照片里都藏着一个特乐—— 帮你把它显示出来</p>
+  </header>
+
+  <section class="stage" id="stage" aria-label="图片展示区">
+    <canvas id="view" width="480" height="480"></canvas>
+    <div class="overlay" id="drop">
+      <div class="dropIcon">＋</div>
+      <div class="dropTitle">把照片放进来</div>
+      <div class="dropSub">点击选择 · 拖拽 · <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 粘贴</div>
+    </div>
+    <div class="overlay working hide" id="working">
+      <div class="workingSpinner"></div>
+      <div class="workingTitle" id="workingText">正在寻找特乐…</div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="workingSub" id="workingSub">把照片的像素重新排成他的样子</div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="pick">选择照片</button>
+    <button class="btn" id="replay" disabled>再看一遍</button>
+    <button class="btn" id="savePng" disabled>保存图片</button>
+    <button class="btn" id="saveGif" disabled>导出 GIF</button>
+  </div>
+  <p class="hint" id="hint">选好照片后会自动播放「显影 → 还原」，点画面可以重播</p>
+
+  <section class="steps">
+    <div class="step">
+      <div class="stepNo">01</div>
+      <div><h3>选一张照片</h3><p>任意照片都行，拖进来、点按钮或者直接粘贴。</p></div>
+    </div>
+    <div class="step">
+      <div class="stepNo">02</div>
+      <div><h3>像素重排</h3><p>颜色相近的像素被交换到合适的位置，慢慢拼出特乐的脸。</p></div>
+    </div>
+    <div class="step">
+      <div class="stepNo">03</div>
+      <div><h3>保存或分享</h3><p>保存当前画面，或导出一段会动的小 GIF 发出去。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    所有处理都在你的浏览器本地完成，照片不会上传。<br>
+    像素重排玩法致敬 <a href="https://github.com/Spu7Nix/obamify" target="_blank" rel="noopener">Spu7Nix/obamify</a>
+  </footer>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script src="weights-data.js"></script>
+<script src="target-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
